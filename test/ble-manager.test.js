@@ -406,6 +406,17 @@ check('diagnostics show how many measurements the connection delivered', () => {
   chk('an old signal strength no longer counts, and missing measurements lower the bars', seen.at(-1)?.barsFrom === 'rate' && seen.at(-1)?.bars === 0, JSON.stringify(seen.at(-1)));
   m.disconnect();
   chk('disconnecting clears it', seen.at(-1) === null);
+
+  // Heart rate variability: only where the strap sends beat-to-beat intervals
+  m.connect('strap-1', 'Polar H10');
+  cb.onStatus('connected', { name: 'Polar H10' });
+  for (let i = 0; i < 5; i++) { run(1000); cb.onPacket({ bpm: 80, contact: true, rr: [] }); cb.onBpm(80); }
+  chk('a strap without intervals has no heart rate variability', seen.at(-1)?.rr === false && seen.at(-1)?.hrv === null && m.hrv() === null, JSON.stringify(seen.at(-1)));
+  for (let i = 0; i < 40; i++) { run(800); cb.onPacket({ bpm: 75, contact: true, rr: [i % 2 ? 820 : 780] }); cb.onBpm(75); }
+  chk('a strap with intervals reports them and a value', seen.at(-1)?.rr === true && seen.at(-1)?.hrv === 40 && m.hrv() === 40, JSON.stringify(seen.at(-1)));
+  m.disconnect();
+  chk('disconnecting clears it too', seen.at(-1) === null && m.hrv() === null);
+
   chk('bars from signal strength and from the share of measurements',
     barsFromRssi(-55) === 4 && barsFromRssi(-75) === 2 && barsFromRssi(-95) === 0 && barsFromRate(1) === 4 && barsFromRate(0.5) === 2 && barsFromRate(0) === 0);
 }

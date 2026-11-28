@@ -86,9 +86,11 @@ function deviceRow(ble, v) {
     h('button', { class: 'btn small', onclick: () => bluetooth.disconnect() }, t('disconnect')));
 }
 
-// Reception and battery of the connected device
+// Reception and battery of the connected device, and heart rate variability where it sends
+// beat-to-beat intervals (good chest straps)
 function vitalsRow(v) {
   return h('div', { class: 'vitals-row small muted' },
+    v.rr ? h('span', { class: 'vital', title: t('hrv_tip') }, icon('live', 14), v.hrv != null ? `${t('hrv')} ${v.hrv} ms` : t('hrv_collecting')) : null,
     h('span', { class: 'vital' }, signalBars(v.bars), receptionWord(v.bars) + (v.rssi != null ? ` (${v.rssi} dBm)` : '')),
     h('span', { class: 'vital' }, batteryIcon(v.battery ?? 0), v.battery != null ? t('battery') + ' ' + v.battery + ' %' : t('battery_unknown')));
 }

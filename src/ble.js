@@ -8,6 +8,8 @@ if (process.platform === 'win32') {
   return;
 }
 
+const { parseRrIntervals } = require('./hrv');
+
 const HR_SERVICE        = '180d';
 const HR_CHARACTERISTIC = '2a37';
 const BATTERY_SERVICE   = '180f';
@@ -340,7 +342,8 @@ function _onHrData(data) {
   // A strap without contact keeps sending, typically with 0 BPM, so the link is alive even
   // though there is nothing to show.
   const contactSupported = (flag & 0x04) !== 0;
-  onPacket?.({ bpm, contact: contactSupported ? (flag & 0x02) !== 0 : null });
+  // Beat-to-beat intervals, which good chest straps add for heart rate variability
+  onPacket?.({ bpm, contact: contactSupported ? (flag & 0x02) !== 0 : null, rr: parseRrIntervals(data) });
   if (bpm > 0 && bpm < 300) onBpm?.(bpm);
 }
 

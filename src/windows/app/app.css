@@ -406,6 +406,7 @@ input[type="range"] { accent-color: var(--accent); }
 .sess-game.lol { background: linear-gradient(160deg, #17a3b0, #0b5560); }
 .sess-peak { font-size: 13px; color: #ffb3a0; }
 .sess-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.sess-stats.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }   /* with heart rate variability */
 .sess-stats p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sess-curve { position: relative; }
 .sess-peak-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #ffb3a0; box-shadow: 0 0 0 3px rgba(255, 179, 160, .2); }

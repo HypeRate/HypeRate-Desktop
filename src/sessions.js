@@ -23,7 +23,7 @@ let options = {
   zones: [],
 };
 
-let current = null;        // { startedAt, lastAt, bpm: [], events: [], dirty }
+let current = null;        // { startedAt, lastAt, bpm: [], hrv: [], events: [], dirty }
 
 // ── Storage ──────────────────────────────────────────────────────────────────
 const file = (startedAt) => path.join(dir, `${startedAt}.json`);
@@ -39,6 +39,8 @@ function writeFile(session) {
     game: dominantGame(session.events),
     zones: session.zones,
     bpm: session.bpm,                                  // one entry per second, null for gaps
+    // Heart rate variability (RMSSD, ms) on the same seconds, only with a strap that sends it
+    ...(session.hrv?.some(v => v != null) ? { hrv: session.hrv } : {}),
     events: session.events,                            // t is seconds since startedAt
   }));
   fs.renameSync(tmp, target);                          // never leave a half written file behind
@@ -56,7 +58,7 @@ function dominantGame(events) {
 function recordBpm(bpm, now = Date.now()) {
   if (!options.enabled || !Number.isFinite(bpm) || bpm <= 0) return;
   if (!current) {
-    current = { startedAt: now, lastAt: now, bpm: [], events: [], zones: options.zones, dirty: false };
+    current = { startedAt: now, lastAt: now, bpm: [], hrv: [], events: [], zones: options.zones, dirty: false };
     onChange?.('started');
   }
   const i = Math.floor((now - current.startedAt) / 1000);
@@ -64,6 +66,16 @@ function recordBpm(bpm, now = Date.now()) {
   while (current.bpm.length < i) current.bpm.push(null);   // a gap stays a gap
   current.bpm[i] = bpm;
   current.lastAt = now;
+  current.dirty = true;
+}
+
+// The heart rate variability for the current second; called right after recordBpm
+function recordHrv(ms, now = Date.now()) {
+  if (!options.enabled || !current || !Number.isFinite(ms) || ms <= 0) return;
+  const i = Math.floor((now - current.startedAt) / 1000);
+  if (i < 0) return;
+  while (current.hrv.length < i) current.hrv.push(null);
+  current.hrv[i] = ms;
   current.dirty = true;
 }
 
@@ -118,14 +130,16 @@ function read(startedAt) {
   try { return JSON.parse(fs.readFileSync(file(startedAt), 'utf8')); } catch { return null; }
 }
 
-function summary(startedAt, endedAt, game, bpm, events, live = false) {
+function summary(startedAt, endedAt, game, bpm, events, live = false, hrv = null) {
   const werte = bpm.filter(b => b != null);
   if (!werte.length) return null;
+  const hrvWerte = Array.isArray(hrv) ? hrv.filter(v => v != null) : [];
   return {
     startedAt, endedAt, game, live,
     minutes: Math.round((endedAt - startedAt) / 60000),
     avg: Math.round(werte.reduce((a, b) => a + b, 0) / werte.length),
     peak: Math.max(...werte),
+    hrv: hrvWerte.length ? Math.round(hrvWerte.reduce((a, b) => a + b, 0) / hrvWerte.length) : null,
     events,
   };
 }
@@ -137,12 +151,12 @@ function list() {
   const aus = files()
     .map(f => read(Number(path.basename(f, '.json'))))
     .filter(Boolean)
-    .map(s => summary(s.startedAt, s.endedAt, s.game, s.bpm, s.events.length))
+    .map(s => summary(s.startedAt, s.endedAt, s.game, s.bpm, s.events.length, false, s.hrv))
     .filter(Boolean);
 
   if (current) {
     const laufend = summary(current.startedAt, current.lastAt, dominantGame(current.events),
-      current.bpm, current.events.length, true);
+      current.bpm, current.events.length, true, current.hrv);
     if (laufend) {
       const i = aus.findIndex(s => s.startedAt === laufend.startedAt);
       if (i >= 0) aus[i] = laufend; else aus.push(laufend);      // die frischere Fassung gewinnt
@@ -236,7 +250,7 @@ function stop() {
 }
 
 module.exports = {
-  init, setOptions, dropTooShort, recordBpm, recordMoment, check, close, list, read, deleteAll, prune, stop, zoneSuggestion,
+  init, setOptions, dropTooShort, recordBpm, recordHrv, recordMoment, check, close, list, read, deleteAll, prune, stop, zoneSuggestion,
   get options() { return { ...options }; },
   get current() { return current ? { startedAt: current.startedAt, samples: current.bpm.length, events: current.events.length } : null; },
   FLUSH_MS, CHECK_MS,

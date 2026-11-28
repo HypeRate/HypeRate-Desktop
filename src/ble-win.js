@@ -194,7 +194,11 @@ function handleMessage(message) {
       break;
     case 'bpm':
       // each value is a measurement too, for the connection manager's reception and watchdog
-      if (Number.isFinite(message.bpm)) { onPacket?.({ bpm: message.bpm, contact: null }); onBpm?.(message.bpm); }
+      if (Number.isFinite(message.bpm)) {
+        const rr = Array.isArray(message.rr) ? message.rr.filter(Number.isFinite) : [];
+        onPacket?.({ bpm: message.bpm, contact: null, rr });
+        onBpm?.(message.bpm);
+      }
       break;
     case 'battery':
       if (Number.isFinite(message.level)) onBattery?.(message.level);

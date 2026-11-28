@@ -1042,7 +1042,8 @@ function broadcastBpm(bpm, source) {
   sendHeartRateOsc(bpm);
   discordBpmUpdate(bpm);
   mqtt.publishBpm(bpm, source, zoneForBpm(bpm) || {});
-  addons.emit('heartRate', { bpm });
+  // hrv: RMSSD in ms from a chest strap that sends beat-to-beat intervals, else null
+  addons.emit('heartRate', { bpm, hrv: source === 'ble' ? bleManager.hrv() : null });
   steam.heartbeat(bpm, source);
   if (mqttConnected) steam.event('mqtt');
   const zone = zoneForBpm(bpm);
@@ -1954,7 +1955,10 @@ const bleManager = createBleManager({
     }
     if (state === 'signal-lost' || state === 'no-contact') discord.clearPresence();
   },
-  onBpm: (bpm) => broadcastBpm(bpm, 'ble'),
+  onBpm: (bpm) => {
+    broadcastBpm(bpm, 'ble');
+    sessions.recordHrv(bleManager.hrv());   // only with a strap that sends beat-to-beat intervals
+  },
   onVitals: (vitals) => sendToSettings('ble-vitals', vitals),   // battery and reception, or null
 });
 

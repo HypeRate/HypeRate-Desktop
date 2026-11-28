@@ -14,7 +14,7 @@ const state = {
   history: [],          // [{ t, bpm }] for the last ten minutes
   source: null,         // 'ble' | 'cloud' | null
   ble: { state: 'idle' },
-  bleVitals: null,          // the connected device: { kind, battery, rssi, bars, barsFrom } or null
+  bleVitals: null,          // the connected device: { battery, rssi, bars, barsFrom, rr, hrv } or null
   bleLog: [],           // recent lines of the Bluetooth connection log
   scan: { active: false, error: null, devices: new Map() },
   cloud: { status: 'idle' },

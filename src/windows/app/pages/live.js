@@ -61,7 +61,8 @@ function hero(s, conn) {
       h('div', { class: 'row between' },
         h('p', { class: 'label' }, t('live_last10')),
         st ? h('div', { class: 'row small', style: { gap: '18px' } },
-          statItem(t('min'), st.min), statItem(t('avg'), st.avg), statItem(t('max'), st.max, '#ffb3a0')) : null),
+          statItem(t('min'), st.min), statItem(t('avg'), st.avg), statItem(t('max'), st.max, '#ffb3a0'),
+          hrvItem(s, conn)) : null),
       graph(s),
       axis(s)));
 }
@@ -95,8 +96,15 @@ function axis(s) {
     h('span', {}, t('now')));
 }
 
-function statItem(label, value, color) {
-  return h('span', {}, h('span', { class: 'muted' }, label + ' '), h('b', { class: 'num', style: { fontWeight: 600, color } }, value));
+// Heart rate variability, only while a strap that sends beat-to-beat intervals is live and
+// enough clean ones came in; otherwise the row stays as it always was
+function hrvItem(s, conn) {
+  const hrv = s.source === 'ble' && conn === 'on' ? s.bleVitals?.hrv : null;
+  return hrv != null ? statItem(t('hrv'), hrv + ' ms', null, t('hrv_tip')) : null;
+}
+
+function statItem(label, value, color, title) {
+  return h('span', { title }, h('span', { class: 'muted' }, label + ' '), h('b', { class: 'num', style: { fontWeight: 600, color } }, value));
 }
 
 function zoneBar(s, bpm) {

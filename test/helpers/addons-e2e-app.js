@@ -56,9 +56,10 @@ app.whenReady().then(async () => {
   host.setOverlayVisible(true);
   await wait(500);
   check('… and show with it', windowOf('tile')?.isVisible() === true);
-  for (let bpm = 80; bpm < 84; bpm++) { host.emit('heartRate', { bpm }); await wait(150); }
+  for (let bpm = 80; bpm < 84; bpm++) { host.emit('heartRate', { bpm, hrv: bpm === 83 ? 42 : null }); await wait(150); }
   await wait(500);
   check('main.js reaches its overlay with hyperate.send', /\[overlay\] got 4/.test(logText('tile')), logText('tile'));
+  check('heart rate variability reaches the addon with the heart rate', /hrv 42/.test(logText('tile')) && !/hrv null/.test(logText('tile')), logText('tile'));
 
   const display = screen.getPrimaryDisplay().bounds;
   const edge = windowOf('screen-edge')?.getBounds();

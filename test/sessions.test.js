@@ -101,6 +101,20 @@ sessions.prune(T);
 check('a session past the retention is removed', !fs.existsSync(path.join(dir, `${alt}.json`)));
 check('recent sessions survive the pruning', fs.existsSync(path.join(dir, `${T}.json`)));
 
+// ── heart rate variability, where the strap sends it ──
+sessions.deleteAll();
+const H = T + 500 * MIN;
+for (let i = 0; i < 4 * 60; i++) { sessions.recordBpm(80, H + i * 1000); if (i >= 60) sessions.recordHrv(i < 150 ? 40 : 60, H + i * 1000); }
+sessions.recordHrv(null, H + 241 * 1000);
+sessions.close();
+const withHrv = JSON.parse(fs.readFileSync(path.join(dir, `${H}.json`), 'utf8'));
+check('stores the variability on the same seconds', withHrv.hrv[59] === null && withHrv.hrv[60] === 40 && withHrv.hrv[239] === 60, JSON.stringify(withHrv.hrv.slice(58, 62)));
+check('the list carries its average', sessions.list()[0]?.hrv === 50, JSON.stringify(sessions.list()[0]));
+const H2 = H + 100 * MIN;
+for (let i = 0; i < 4 * 60; i++) sessions.recordBpm(80, H2 + i * 1000);
+sessions.close();
+check('a session without it stores none and lists none', !('hrv' in JSON.parse(fs.readFileSync(path.join(dir, `${H2}.json`), 'utf8'))) && sessions.list()[0]?.hrv === null);
+
 // ── zones from the user's own sessions ──
 sessions.deleteAll();
 check('no suggestion without sessions', sessions.zoneSuggestion().enough === false);

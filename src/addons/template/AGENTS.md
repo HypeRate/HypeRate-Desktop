@@ -40,7 +40,7 @@ listed below and allowed in `addon.json`.
 - `id`: lower case letters, digits and dashes, 2–40 characters, unique among the user's addons.
 - `version`: raise it when you change the addon.
 - `permissions`: only what the addon really needs. Possible values:
-  - `heartRate` – the live heart rate
+  - `heartRate` – the live heart rate, and its variability (HRV) where the strap sends it
   - `zones` – the user's heart rate zones and the current one
   - `gameMoments` – moments from games (World of Warcraft, League of Legends)
   - `storage` – a small storage of its own (1 MB) that survives restarts
@@ -81,7 +81,8 @@ user decides.
 ## The API: `window.hyperate`
 
 ```js
-hyperate.on('heartRate', ({ bpm }) => { … });          // needs "heartRate"; see "How often" below
+hyperate.on('heartRate', ({ bpm, hrv }) => { … });     // needs "heartRate"; see "How often" below
+                                                         // hrv: see "Heart rate variability" below
 hyperate.on('zone', (zone) => { … });                   // needs "zones"; zone = { name, color, min, max } or null
 hyperate.on('gameMoment', ({ game, type, title, detail, bpm }) => { … });  // needs "gameMoments"
                                                          // game: "wow" | "lol"; title like "Boss Defeated";
@@ -123,6 +124,15 @@ the HypeRate app over the internet about every 5 seconds, and gaps of 10 to 30 s
 (a weak signal, a phone in the pocket). Never count samples or assume a fixed rate: work with
 the time each value arrived (`Date.now()`), and treat only a long silence (60 seconds or more)
 as a pause. A rule like "5 samples in 10 seconds" never fires over the internet.
+
+Heart rate variability: `hrv` is the RMSSD in milliseconds over about the last minute, or `null`.
+Only a Bluetooth chest strap that sends beat-to-beat intervals (Polar H10, Garmin HRM, Wahoo
+Tickr …) gives it, and only after about half a minute of clean beats; the HypeRate app over the
+internet and most optical sensors never do. So `hrv` is `null` for many users: always handle
+that, and never make it the only thing an addon does. It moves slowly and differs a lot between
+people (20 to 100 ms is all normal): compare it with the user's own earlier values, not with
+fixed numbers. Lower usually means more strain or stress, higher more relaxed. It is not a
+medical value: never call it a diagnosis or a health warning.
 
 `console.log`, `console.warn` and `console.error` also go to the addon's log, and errors thrown
 by the addon show up there too. The user finds the log on the addon's own page in HypeRate

@@ -629,6 +629,21 @@ internal sealed class Program
         }
     }
 
+    // Beat-to-beat intervals in ms (flag bit 4), for heart rate variability. They come last,
+    // in 1/1024 s; bit 3 means two bytes of energy expended come before them.
+    private static int[]? ReadRrIntervals(byte[] data, bool is16Bit)
+    {
+        if ((data[0] & 0x10) == 0) return null;
+        var i = is16Bit ? 3 : 2;
+        if ((data[0] & 0x08) != 0) i += 2;
+        var list = new List<int>();
+        for (; i + 1 < data.Length; i += 2)
+        {
+            list.Add((int)Math.Round(BitConverter.ToUInt16(data, i) * 1000.0 / 1024.0));
+        }
+        return list.Count > 0 ? list.ToArray() : null;
+    }
+
     private static void OnHeartRateValueChanged(GattCharacteristic sender, GattValueChangedEventArgs args)
     {
         try
@@ -649,7 +664,7 @@ internal sealed class Program
                 {
                     Interlocked.Increment(ref _connectionEpoch);
                 }
-                Emit(new BpmEvent("bpm", bpm));
+                Emit(new BpmEvent("bpm", bpm, ReadRrIntervals(data, is16Bit)));
             }
         }
         catch (Exception ex)
@@ -905,7 +920,7 @@ internal sealed record StatusEvent(string Type, string State, string? Reason = n
 internal sealed record BatteryEvent(string Type, int Level);
 internal sealed record RssiEvent(string Type, short Rssi);
 internal sealed record DeviceEvent(string Type, string Id, string Name, short Rssi);
-internal sealed record BpmEvent(string Type, int Bpm);
+internal sealed record BpmEvent(string Type, int Bpm, int[]? Rr = null);
 internal sealed record LogEvent(string Type, string Message);
 
 [JsonSourceGenerationOptions(

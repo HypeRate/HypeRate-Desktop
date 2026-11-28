@@ -25,7 +25,7 @@ ipcRenderer.on('addon-event', (_, { type, data }) => {
 });
 
 contextBridge.exposeInMainWorld('hyperate', {
-  // hyperate.on('heartRate', ({ bpm }) => …) · 'zone' · 'gameMoment' · 'settings' (its own, when the user changes them)
+  // hyperate.on('heartRate', ({ bpm, hrv }) => …) · 'zone' · 'gameMoment' · 'settings' (its own, when the user changes them)
   // · 'message' (from the other part of the same addon: main.js ↔ overlay.html)
   on(type, fn) {
     if (!listeners[type] || typeof fn !== 'function') throw new Error(`unknown event "${type}"`);

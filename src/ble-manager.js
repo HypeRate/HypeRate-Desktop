@@ -11,10 +11,14 @@
 //   - battery and reception of the connected device are reported (onVitals): the battery where
 //     the device tells it, reception from its signal strength where the platform has it, else
 //     from how regularly its measurements arrive
+//   - heart rate variability (RMSSD) where the strap sends beat-to-beat intervals; good chest
+//     straps do, most optical sensors do not, and then there is simply no value
 //   - every step is logged, and the log can be copied for support
 //
 // Linux still connects through Web Bluetooth in the settings window (see preload.js) and does
 // not go through this module.
+
+const { createHrv } = require('./hrv');
 
 const DEFAULTS = {
   // Wait before attempt 1, 2, 3 … (the last value repeats). Capped at 15s: a strap carried back
@@ -47,7 +51,7 @@ function createBleManager({
   onDeviceFound = () => {}, // (id, name, rssi) while scanning
   onBpm,                    // (bpm)
   onSignalLost = () => {},  // heart rate went quiet while still connected
-  onVitals = () => {},      // ({ battery, rssi, bars, barsFrom }) of the connected device, or null
+  onVitals = () => {},      // ({ battery, rssi, bars, barsFrom, rr, hrv }) of the connected device, or null
   writeLog = () => {},      // (line) -> persist a log line, e.g. to a file
   meta = {},                // { platform, version } for the diagnostics header
   timers = { setTimeout, clearTimeout, setInterval, clearInterval, now: () => Date.now() },
@@ -78,6 +82,9 @@ function createBleManager({
   let vitals = null;
   let packetTimes = [];
   let lastVitals = 'null';
+  // Heart rate variability: whether the device sends intervals at all, and the value from them
+  const hrv = createHrv();
+  let sendsRr = false;
 
   function log(message) {
     const line = `${new Date(timers.now()).toISOString()} ${message}`;
@@ -106,6 +113,8 @@ function createBleManager({
     stopWatchdog();
     vitals = null;
     packetTimes = [];
+    hrv.reset();
+    sendsRr = false;
     sendVitals();
   }
 
@@ -118,7 +127,10 @@ function createBleManager({
     const rssiFresh = vitals.rssi != null && now - vitals.rssiAt <= o.rssiFreshMs;
     const window = Math.min(o.rateWindowMs, Math.max(1000, now - connectedAt)) / 1000;
     const bars = rssiFresh ? barsFromRssi(vitals.rssi) : barsFromRate(Math.min(1, packetTimes.length / window));
-    return { battery: vitals.battery, rssi: rssiFresh ? vitals.rssi : null, bars, barsFrom: rssiFresh ? 'rssi' : 'rate' };
+    return {
+      battery: vitals.battery, rssi: rssiFresh ? vitals.rssi : null, bars, barsFrom: rssiFresh ? 'rssi' : 'rate',
+      rr: sendsRr, hrv: sendsRr ? hrv.value(now) : null,
+    };
   }
 
   // Only when something changed, so the window is not redrawn for nothing
@@ -214,9 +226,15 @@ function createBleManager({
     }
   }
 
-  function onDriverPacket({ bpm, contact } = {}) {
+  function onDriverPacket({ bpm, contact, rr } = {}) {
     lastPacketAt = timers.now();
     packetTimes.push(lastPacketAt);
+    if (rr?.length && link) {
+      if (!sendsRr) log(`${device?.name} sends beat-to-beat intervals, heart rate variability available`);
+      sendsRr = true;
+      hrv.push(rr, lastPacketAt);
+      sendVitals();   // only goes out when the value changed
+    }
     lastPacketEmpty = !(bpm > 0) || contact === false;
     if (++packets === 1) {
       attempt = 0;   // only a connection that delivers counts as good
@@ -243,6 +261,8 @@ function createBleManager({
         lastBpmAt = timers.now();
         vitals = { battery: null, rssi: null, rssiAt: 0 };
         packetTimes = [];
+        hrv.reset();
+        sendsRr = false;
         log(`connected to ${extra.name || device?.name}`);
         setState('connected', { name: extra.name || device?.name });
         sendVitals();
@@ -384,6 +404,9 @@ function createBleManager({
 
     snapshot() { return { state, ...stateExtra, vitals: currentVitals() }; },
 
+    // RMSSD in ms right now, or null (no strap, no intervals, or not enough clean ones yet)
+    hrv() { return link === 'connected' && sendsRr ? hrv.value(timers.now()) : null; },
+
     // The latest log lines, newest last, for the connection log in the window
     recentLog(count = 20) { return lines.slice(-count); },
 
@@ -396,6 +419,7 @@ function createBleManager({
         `device: ${device ? `${device.name} (…${String(device.id).slice(-4)})` : 'none'}`,
         `last heart rate: ${lastBpm ?? '-'} BPM, ${quiet}`,
         `measurements on this connection: ${link ? packets : '-'}${link && lastPacketEmpty ? ' (last one without skin contact)' : ''}`,
+        `beat-to-beat intervals: ${link ? (sendsRr ? `yes, HRV ${hrv.value(timers.now()) ?? 'not enough clean data yet'}` : 'not sent') : '-'}`,
         `battery: ${vitals?.battery ?? '-'} %  reception: ${currentVitals() ? `${currentVitals().bars}/4 (${currentVitals().barsFrom}${vitals?.rssi != null ? `, ${vitals.rssi} dBm` : ''})` : '-'}`,
         '',
         ...lines,

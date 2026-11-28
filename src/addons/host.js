@@ -616,8 +616,10 @@ function createAddonHost({ root, dataDir, loadStore, saveStore, onChange = () =>
     const end = plan[plan.length - 1][0] + 1000;
     r.sim = { kind, endsAt: Date.now() + end, timers: [] };
     let zone;
+    // Heart rate variability falls as the heart rate rises, roughly with its square
+    const hrvAt = (bpm) => Math.max(8, Math.round(50 * (base / bpm) ** 2));
     r.sim.timers = plan.map(([ms, bpm]) => setTimeout(() => {
-      toAll('heartRate', { bpm });
+      toAll('heartRate', { bpm, hrv: hrvAt(bpm) });
       const z = zoneFor(bpm);
       if ((z?.name || null) !== (zone?.name || null)) {
         zone = z;

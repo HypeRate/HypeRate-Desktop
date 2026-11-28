@@ -86,8 +86,14 @@ async function run() {
   packets.length = 0;
   strap.characteristic.emit('data', Buffer.from([0x06, 81]));
   strap.characteristic.emit('data', Buffer.from([0x04, 0]));
-  assert.deepEqual(packets, [{ bpm: 81, contact: true }, { bpm: 0, contact: false }]);
+  assert.deepEqual(packets, [{ bpm: 81, contact: true, rr: [] }, { bpm: 0, contact: false, rr: [] }]);
   assert.deepEqual(bpms, [72, 81], 'a measurement without contact is not shown as heart rate');
+
+  // Beat-to-beat intervals (flag 0x10), for heart rate variability: 1/1024 s → ms
+  packets.length = 0;
+  strap.characteristic.emit('data', Buffer.from([0x16, 75, 0x00, 0x04, 0x33, 0x03]));
+  assert.deepEqual(packets, [{ bpm: 75, contact: true, rr: [1000, 800] }]);
+  console.log('PASS beat-to-beat intervals are decoded');
   console.log('PASS every measurement is reported with its skin contact flag');
 
   // Bluetooth switched off and on again is reported both ways

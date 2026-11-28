@@ -27,7 +27,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PERMISSIONS = {
-  heartRate: 'Read your live heart rate',
+  heartRate: 'Read your live heart rate and heart rate variability',
   zones: 'Read your heart rate zones and the current zone',
   gameMoments: 'Read game moments (boss kills, deaths, pentakills …)',
   storage: 'Keep its own small storage on this computer',
