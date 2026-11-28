@@ -102,7 +102,7 @@
     "mqtt_connected": "Connected to {host}",
     "mqtt_error": "Connection failed",
     "mqtt_password_lost": "Your saved password could not be read on this install. Please enter it once more.",
-    "mqtt_local_network": "macOS is blocking the connection to your local network. Allow HypeRate Desktop under System Settings › Privacy & Security › Local Network.",
+    "mqtt_local_network": "macOS is blocking the connection to your local network. Allow {app} under System Settings › Privacy & Security › Local Network.",
     "mqtt_user": "User (optional)",
     "mqtt_password": "Password (optional)",
     "mqtt_tls": "Encrypted connection (TLS)",

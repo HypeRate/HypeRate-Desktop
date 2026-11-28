@@ -102,7 +102,7 @@
     "mqtt_connected": "Verbunden mit {host}",
     "mqtt_error": "Verbindung fehlgeschlagen",
     "mqtt_password_lost": "Das gespeicherte Passwort ist in dieser Installation nicht lesbar. Bitte einmal neu eingeben.",
-    "mqtt_local_network": "macOS blockiert die Verbindung ins lokale Netzwerk. Bitte HypeRate Desktop unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk erlauben.",
+    "mqtt_local_network": "macOS blockiert die Verbindung ins lokale Netzwerk. Bitte {app} unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk erlauben.",
     "mqtt_user": "Benutzer (optional)",
     "mqtt_password": "Passwort (optional)",
     "mqtt_tls": "Verschlüsselte Verbindung (TLS)",

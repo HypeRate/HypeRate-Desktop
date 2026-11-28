@@ -188,7 +188,7 @@ function mqttPage(s, on) {
   };
   const labelled = (label, input) => h('label', { class: 'osc-field' }, h('span', { class: 'small muted' }, label), input);
   return [
-    on && blockedByLocalNetwork(s.mqtt || {}) ? h('div', { class: 'note warn' }, t('mqtt_local_network')) : null,
+    on && blockedByLocalNetwork(s.mqtt || {}) ? h('div', { class: 'note warn' }, t('mqtt_local_network', { app: s.settings.appName || 'HypeRate Desktop' })) : null,
     h('div', { class: 'split' },
       h('div', { class: 'card stack' },
         h('p', { class: 'label' }, t('integ_broker')),

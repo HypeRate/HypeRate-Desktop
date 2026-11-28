@@ -1678,7 +1678,7 @@ ipcMain.handle('set-overlay-all-spaces', (_, value) => {
   applyOverlaySpaces(enabled);
 });
 
-ipcMain.handle('load-settings', () => ({ ...oscSettings(loadStore()), version: VERSION, distribution: edition.distribution, steam: steam.info(), scaleFactor: scaleFactor(), hotkey: hotkeyInfo() }));
+ipcMain.handle('load-settings', () => ({ ...oscSettings(loadStore()), version: VERSION, appName: edition.name, distribution: edition.distribution, steam: steam.info(), scaleFactor: scaleFactor(), hotkey: hotkeyInfo() }));
 
 ipcMain.handle('save-osc-settings', (_, data) => {
   try {

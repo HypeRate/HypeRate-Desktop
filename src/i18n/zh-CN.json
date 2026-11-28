@@ -102,7 +102,7 @@
     "mqtt_connected": "已连接到 {host}",
     "mqtt_error": "连接失败",
     "mqtt_password_lost": "此安装无法读取你保存的密码。请重新输入一次。",
-    "mqtt_local_network": "macOS 阻止了到本地网络的连接。请在 系统设置 › 隐私与安全性 › 本地网络 中允许 HypeRate Desktop。",
+    "mqtt_local_network": "macOS 阻止了到本地网络的连接。请在 系统设置 › 隐私与安全性 › 本地网络 中允许 {app}。",
     "mqtt_user": "用户名（可选）",
     "mqtt_password": "密码（可选）",
     "mqtt_tls": "加密连接（TLS）",
