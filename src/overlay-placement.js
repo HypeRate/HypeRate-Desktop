@@ -42,4 +42,15 @@ function overlayPlacementPreferences(display, x, y) {
   };
 }
 
-module.exports = { fitOverlay, restoreOverlayPlacement, overlayPlacementPreferences, OVERLAY_PAD };
+// Where the window's top left goes when its size changes. A widget kept at the right (or bottom)
+// of the screen keeps that edge where it is. A game card is the exception sideways: its heart is
+// at the left end, so the card grows to the right and the heart stays where the user put it.
+// Only at the edge of the screen fitOverlay pushes it back in, and it comes back when it closes.
+function resizedOrigin(current, anchor, width, height, keepLeft = false) {
+  return {
+    x: current.x + (anchor.right && !keepLeft ? current.width - width : 0),
+    y: current.y + (anchor.bottom ? current.height - height : 0),
+  };
+}
+
+module.exports = { resizedOrigin, fitOverlay, restoreOverlayPlacement, overlayPlacementPreferences, OVERLAY_PAD };

@@ -37,7 +37,7 @@ const usageStats = require('./usage-stats');
 const { createAddonHost, ADDON_SCHEME } = require('./addons/host');
 const { readManifest: readAddonManifest, fingerprint: addonFingerprint, fingerprints: addonFingerprints, scan: scanAddons } = require('./addons/manifest');
 const { fetchLatestRelease } = require('./desktop-update');
-const { fitOverlay, restoreOverlayPlacement, overlayPlacementPreferences, OVERLAY_PAD } = require('./overlay-placement');
+const { fitOverlay, resizedOrigin, restoreOverlayPlacement, overlayPlacementPreferences, OVERLAY_PAD } = require('./overlay-placement');
 const crypto = require('crypto');
 
 const { createInApp } = require('./in-app');
@@ -1586,9 +1586,9 @@ function noteOverlayDrag() {
       saveOverlayDrag(overlayWindow);
     }
     if (overlayPendingSize) {
-      const { width, height } = overlayPendingSize;
+      const { width, height, keepLeft } = overlayPendingSize;
       overlayPendingSize = null;
-      applyOverlaySize(width, height);
+      applyOverlaySize(width, height, keepLeft);
     }
   }, OVERLAY_DRAG_IDLE_MS);
 }
@@ -1635,12 +1635,13 @@ function refreshOverlayDisplays() {
   notifyOverlayDisplays();
 }
 
-function applyOverlaySize(width, height) {
+function applyOverlaySize(width, height, keepLeft = false) {
   if (!overlayWindow) return;
   const display = screen.getAllDisplays().find(item => item.id === overlayDisplayId) || screen.getPrimaryDisplay();
-  // a widget kept at the right (or bottom) keeps that edge where it is
-  if (overlayAnchor.right) overlayTrackedX += overlayTrackedW - width;
-  if (overlayAnchor.bottom) overlayTrackedY += overlayTrackedH - height;
+  // a widget kept at the right (or bottom) keeps that edge where it is, a game card its left end
+  const origin = resizedOrigin({ x: overlayTrackedX, y: overlayTrackedY, width: overlayTrackedW, height: overlayTrackedH }, overlayAnchor, width, height, keepLeft);
+  overlayTrackedX = origin.x;
+  overlayTrackedY = origin.y;
   const bounds = fitOverlay(display.bounds, overlayTrackedX, overlayTrackedY, width, height, OVERLAY_PAD);
   overlayTrackedW = bounds.width;
   overlayTrackedH = bounds.height;
@@ -1652,10 +1653,10 @@ function applyOverlaySize(width, height) {
   sendToOverlay('overlay-resized', { width: bounds.width, height: bounds.height });
 }
 
-ipcMain.on('resize-overlay', (_, { width, height }) => {
+ipcMain.on('resize-overlay', (_, { width, height, keepLeft }) => {
   if (!overlayWindow) return;
-  if (overlayDragging) { overlayPendingSize = { width, height }; return; }
-  applyOverlaySize(width, height);
+  if (overlayDragging) { overlayPendingSize = { width, height, keepLeft: keepLeft === true }; return; }
+  applyOverlaySize(width, height, keepLeft === true);
 });
 
 ipcMain.handle('get-overlay-displays', overlayDisplaySettings);

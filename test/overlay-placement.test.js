@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { fitOverlay, restoreOverlayPlacement, overlayPlacementPreferences } = require('../src/overlay-placement');
+const { fitOverlay, resizedOrigin, restoreOverlayPlacement, overlayPlacementPreferences } = require('../src/overlay-placement');
 
 const main = { id: 1, scaleFactor: 2, workArea: { x: 0, y: 38, width: 1440, height: 850 } };
 const left = { id: 2, scaleFactor: 1, workArea: { x: -1920, y: -90, width: 1920, height: 1040 } };
@@ -65,3 +65,16 @@ check('the transparent margin may hang over the edge, the widget never does', ()
   assert.equal(right.x + right.width - pad, area.x + area.width);
 });
 
+
+check('a widget kept at the right keeps that edge, a game card keeps its heart at the left', () => {
+  const idle = { x: 1000, y: 100, width: 296, height: 286 };
+  // widget at the right of the screen: the right edge stays, so it grows to the left
+  assert.deepEqual(resizedOrigin(idle, { right: true, bottom: false }, 712, 286), { x: 584, y: 100 });
+  // a game card in the same place opens to the right: the left end does not move
+  assert.deepEqual(resizedOrigin(idle, { right: true, bottom: false }, 712, 286, true), { x: 1000, y: 100 });
+  // and back again: it returns to exactly where it was
+  const open = { x: 1000, y: 100, width: 712, height: 286 };
+  assert.deepEqual(resizedOrigin(open, { right: true, bottom: false }, 296, 286, true), { x: 1000, y: 100 });
+  // vertically a card still follows the bottom edge
+  assert.deepEqual(resizedOrigin(idle, { right: false, bottom: true }, 712, 300, true), { x: 1000, y: 86 });
+});

@@ -20,6 +20,8 @@
        margin GLOW_PAD away), so it stays flush with the edge when its number gets narrower */
     body.anchor-left  { justify-content:flex-start; padding-left:48px; }
     body.anchor-right { justify-content:flex-end;   padding-right:48px; }
+    /* a game card has its heart at the left end and opens to the right, wherever it is kept */
+    body.game-card    { justify-content:flex-start; padding-left:48px; padding-right:0; }
     body.anchor-top   { align-items:flex-start; padding-top:48px; }
     body.anchor-bottom{ align-items:flex-end;   padding-bottom:48px; }
     html, body { box-sizing:border-box; }
@@ -632,6 +634,7 @@
       document.body.classList.toggle(t.bodyClass, on);
     }
     widget.hidden = !!theme;
+    document.body.classList.toggle('game-card', !!theme);
     if (theme) {
       theme.bpm.textContent = currentBpm ?? '--';
       if (currentBpm) theme.el.style.setProperty('--pulse-speed', Math.max(.3, 60 / currentBpm).toFixed(2) + 's');
@@ -902,6 +905,7 @@
         window.electronAPI.resizeOverlay({
           width:  Math.ceil((busy ? CARD_OPEN_W : CARD_W) * theme.scale) + GLOW_PAD * 2,
           height: Math.ceil(CARD_H * theme.scale) + GLOW_PAD * 2,
+          keepLeft: true,
         });
         return;
       }
