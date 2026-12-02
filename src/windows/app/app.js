@@ -9,7 +9,6 @@ const LINKED_BLE = ['connected', 'signal-lost', 'no-contact'];
 import * as live from './pages/live.js';
 import * as source from './pages/source.js';
 import * as overlay from './pages/overlay.js';
-import * as gamesPage from './pages/games.js';
 import * as integrations from './pages/integrations.js';
 import * as addonsHub from './pages/addons-hub.js';
 import * as sessionsPage from './pages/sessions.js';
@@ -29,7 +28,6 @@ const NAV = [
   { group: 'nav_setup' },
   { id: 'overlay', icon: 'overlay', label: 'nav_overlay', page: overlay },
   { id: 'source', icon: 'connection', label: 'nav_source', page: source },
-  { id: 'games', icon: 'games', label: 'nav_games', page: gamesPage },
   { id: 'integrations', icon: 'integrations', label: 'nav_integrations', page: integrations },
   { id: 'addons', icon: 'puzzle', label: 'nav_addons', page: addonsHub, badge: addonsHub.badge },
   { id: 'settings', icon: 'settings', label: 'nav_settings', page: settingsPage },
@@ -37,6 +35,8 @@ const NAV = [
 
 let current = 'live';
 try { current = sessionStorage.getItem('page') || 'live'; } catch {}
+// The games had their own page before; their game bar is part of the Overlay page now
+if (current === 'games') { current = 'overlay'; overlay.openGames(); }
 
 // A notification about a shared addon was clicked: its page (or the Addons page if it is not here)
 api.onOpenAddon?.((id) => {

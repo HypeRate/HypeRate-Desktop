@@ -272,7 +272,7 @@
     "cloud_quiet": "Verbunden, aber die HypeRate-App auf deinem Handy sendet gerade nichts. Läuft sie, und ist die Uhr verbunden?",
     "overlay_sub": "Wie dein Puls über dem Spiel aussieht. Änderungen erreichen das offene Overlay sofort.",
     "preview_note": "Vorschau über einem Spiel",
-    "game_bar_hint": "Solange {games} läuft, wird das Overlay stattdessen zur Spiel-Leiste. Die richtest du unter Spiele ein.",
+    "game_bar_hint": "Solange {games} läuft, wird das Overlay stattdessen zur Spiel-Leiste.",
     "tab_font_long": "Zahl & Schrift",
     "tab_layout_long": "Hintergrund & Layout",
     "tab_display": "Anzeige",
@@ -322,7 +322,7 @@
     "display_single": "Das Overlay erscheint auf deinem einzigen Bildschirm.",
     "all_spaces_sub": "macOS: auch auf anderen Schreibtischen und über Vollbild-Apps.",
     "hotkey_toggle": "Overlay ein- und ausblenden",
-    "games_sub": "Solange ein unterstütztes Spiel läuft, wird dein Overlay zur Spiel-Leiste und zeigt Momente wie einen Boss-Kill oder einen Pentakill.",
+    "games_sub": "Solange ein unterstütztes Spiel läuft, wird dein Overlay statt des Widgets zur Spiel-Leiste und zeigt Momente wie einen Boss-Kill oder einen Pentakill. Es ist dasselbe Overlay, in OBS musst du nichts hinzufügen.",
     "off": "Aus",
     "ready": "Bereit",
     "open": "Öffnen",
@@ -861,6 +861,8 @@
     "sess_hrv": "Ø HRV",
     "addons_master_off": "Addons aus",
     "addons_master_off_text": "Eigene Addons sind ausgeschaltet, deshalb läuft dieses nicht. Erlaube sie, um es wieder zu nutzen.",
-    "hyperaid_restart_short": "WoW neu starten"
+    "hyperaid_restart_short": "WoW neu starten",
+    "overlay_mode_widget": "Herzfrequenz-Widget",
+    "overlay_mode_games": "Spiel-Leiste"
   }
 }

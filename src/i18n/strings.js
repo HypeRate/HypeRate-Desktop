@@ -276,7 +276,7 @@
       "cloud_quiet": "Connected, but the HypeRate app on your phone is not sending right now. Is it running, and is the watch connected?",
       "overlay_sub": "How your heart rate looks on top of your game. Changes reach the open overlay right away.",
       "preview_note": "Preview over a game",
-      "game_bar_hint": "While {games} is running, the overlay turns into the game bar instead. Set it up under Games.",
+      "game_bar_hint": "While {games} is running, the overlay turns into the game bar instead.",
       "tab_font_long": "Number & font",
       "tab_layout_long": "Background & layout",
       "tab_display": "Display",
@@ -326,7 +326,7 @@
       "display_single": "The overlay shows on your only display.",
       "all_spaces_sub": "macOS: also on other desktops and over full-screen apps.",
       "hotkey_toggle": "Show or hide the overlay",
-      "games_sub": "While a supported game runs, your overlay turns into its game bar and shows moments like a boss kill or a pentakill.",
+      "games_sub": "While a supported game runs, your overlay turns into its game bar in place of the widget and shows moments like a boss kill or a pentakill. Same overlay, nothing else to add in OBS.",
       "off": "Off",
       "ready": "Ready",
       "open": "Open",
@@ -865,7 +865,9 @@
       "sess_hrv": "Avg HRV",
       "addons_master_off": "Addons off",
       "addons_master_off_text": "Your own addons are switched off, so this one does not run. Allow them to use it again.",
-      "hyperaid_restart_short": "Restart WoW"
+      "hyperaid_restart_short": "Restart WoW",
+      "overlay_mode_widget": "Heart rate widget",
+      "overlay_mode_games": "Game bar"
     }
   },
   "de": {
@@ -1142,7 +1144,7 @@
       "cloud_quiet": "Verbunden, aber die HypeRate-App auf deinem Handy sendet gerade nichts. Läuft sie, und ist die Uhr verbunden?",
       "overlay_sub": "Wie dein Puls über dem Spiel aussieht. Änderungen erreichen das offene Overlay sofort.",
       "preview_note": "Vorschau über einem Spiel",
-      "game_bar_hint": "Solange {games} läuft, wird das Overlay stattdessen zur Spiel-Leiste. Die richtest du unter Spiele ein.",
+      "game_bar_hint": "Solange {games} läuft, wird das Overlay stattdessen zur Spiel-Leiste.",
       "tab_font_long": "Zahl & Schrift",
       "tab_layout_long": "Hintergrund & Layout",
       "tab_display": "Anzeige",
@@ -1192,7 +1194,7 @@
       "display_single": "Das Overlay erscheint auf deinem einzigen Bildschirm.",
       "all_spaces_sub": "macOS: auch auf anderen Schreibtischen und über Vollbild-Apps.",
       "hotkey_toggle": "Overlay ein- und ausblenden",
-      "games_sub": "Solange ein unterstütztes Spiel läuft, wird dein Overlay zur Spiel-Leiste und zeigt Momente wie einen Boss-Kill oder einen Pentakill.",
+      "games_sub": "Solange ein unterstütztes Spiel läuft, wird dein Overlay statt des Widgets zur Spiel-Leiste und zeigt Momente wie einen Boss-Kill oder einen Pentakill. Es ist dasselbe Overlay, in OBS musst du nichts hinzufügen.",
       "off": "Aus",
       "ready": "Bereit",
       "open": "Öffnen",
@@ -1731,7 +1733,9 @@
       "sess_hrv": "Ø HRV",
       "addons_master_off": "Addons aus",
       "addons_master_off_text": "Eigene Addons sind ausgeschaltet, deshalb läuft dieses nicht. Erlaube sie, um es wieder zu nutzen.",
-      "hyperaid_restart_short": "WoW neu starten"
+      "hyperaid_restart_short": "WoW neu starten",
+      "overlay_mode_widget": "Herzfrequenz-Widget",
+      "overlay_mode_games": "Spiel-Leiste"
     }
   },
   "zh-CN": {
@@ -2008,7 +2012,7 @@
       "cloud_quiet": "已连接，但你手机上的 HypeRate App 目前没有发送数据。它在运行吗？手表连接了吗？",
       "overlay_sub": "你的心率在游戏上方的样子。修改会立即应用到打开的悬浮窗。",
       "preview_note": "游戏画面上的预览",
-      "game_bar_hint": "{games} 运行时，悬浮窗会变成游戏栏。可在“游戏”中设置。",
+      "game_bar_hint": "{games} 运行时，悬浮窗会变成游戏栏。",
       "tab_font_long": "数字与字体",
       "tab_layout_long": "背景与布局",
       "tab_display": "显示",
@@ -2058,7 +2062,7 @@
       "display_single": "悬浮窗显示在你唯一的显示器上。",
       "all_spaces_sub": "macOS：也显示在其他桌面和全屏 App 上方。",
       "hotkey_toggle": "显示或隐藏悬浮窗",
-      "games_sub": "支持的游戏运行时，悬浮窗会变成该游戏的游戏栏，并显示击杀首领或五杀等时刻。",
+      "games_sub": "支持的游戏运行时，悬浮窗会代替心率组件变成游戏栏，并显示击杀首领或五杀等时刻。仍是同一个悬浮窗，无需在 OBS 中添加任何内容。",
       "off": "关",
       "ready": "就绪",
       "open": "打开",
@@ -2597,7 +2601,9 @@
       "sess_hrv": "平均 HRV",
       "addons_master_off": "插件已关闭",
       "addons_master_off_text": "自定义插件已关闭，因此此插件不会运行。允许插件即可再次使用。",
-      "hyperaid_restart_short": "重启 WoW"
+      "hyperaid_restart_short": "重启 WoW",
+      "overlay_mode_widget": "心率组件",
+      "overlay_mode_games": "游戏栏"
     }
   }
 };

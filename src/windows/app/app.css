@@ -132,6 +132,8 @@ code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .92em;
   user-select: text;
 }
 .page { display: flex; flex-direction: column; gap: 22px; max-width: 1120px; }
+.page-part { display: flex; flex-direction: column; gap: 22px; }
+.mode-tabs .tab { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; font-size: 14px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .h1 { font-family: var(--font-num); font-size: 26px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 .sub { font-size: 14px; color: var(--dim); margin: 6px 0 0; }

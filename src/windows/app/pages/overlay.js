@@ -1,15 +1,17 @@
 // Overlay: how the heart rate widget looks, with a live preview over a game-like scene.
 // Every change goes to the open overlay right away and is saved a moment later.
 
-import { h, svg } from '../lib/dom.js';
+import { h, svg, icon } from '../lib/dom.js';
 import { t } from '../lib/i18n.js';
 import { get } from '../lib/state.js';
 import { dayScene } from '../lib/scene.js';
+import * as gameBar from './games.js';
 import { withDefaults, heartShapes, drawPreview, DEFAULT_ZONES, customFile, assetUrl, fontFor } from '../lib/overlay-config.js';
 
 export const id = 'overlay';
 
 const api = window.electronAPI;
+let mode = 'widget';    // 'widget': the heart rate widget, 'games': the game bar that replaces it in a game
 let tab = 'heart';
 let saveTimer = null;
 let displays = null;      // { displays, selected, supportsSpaces, allSpaces }
@@ -59,7 +61,13 @@ const rerender = () => window.dispatchEvent(new Event('hr-rerender'));
 // The sun and the colours move with the clock; once a minute is enough
 setInterval(() => { if (document.querySelector('.day-scene')) rerender(); }, 60 * 1000);
 
-export function render(s) {
+// The menu entry clicked again: back to the widget and the list of games
+export function reset() { mode = 'widget'; gameBar.reset(); }
+
+// Opens the game bar part (from elsewhere in the app)
+export function openGames() { mode = 'games'; }
+
+export function render(s, go) {
   const c = config();
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' },
@@ -67,6 +75,15 @@ export function render(s) {
       h('div', { class: 'row' },
         h('button', { class: 'btn', onclick: () => api.closeOverlay() }, t('overlay_hide')),
         h('button', { class: 'btn primary', onclick: () => api.launchOverlay(config()) }, t('overlay_show')))),
+    // The two things the overlay can be: the heart rate widget, or a game's bar while that game runs
+    h('div', { class: 'tabs mode-tabs', role: 'tablist', 'aria-label': t('nav_overlay') },
+      [['widget', 'overlay_mode_widget', 'live'], ['games', 'overlay_mode_games', 'games']]
+        .map(([id, key, ic]) => h('button', { role: 'tab', 'aria-selected': String(mode === id), class: 'tab' + (mode === id ? ' on' : ''), onclick: () => { mode = id; rerender(); } }, icon(ic, 16), t(key)))),
+    mode === 'games' ? gameBar.render(s, go) : widget(s, c));
+}
+
+function widget(s, c) {
+  return h('div', { class: 'page-part' },
     scene(c, s.bpm),
     gameHint(c),
     h('div', { class: 'tabs', role: 'tablist', 'aria-label': t('nav_overlay') },
@@ -92,7 +109,8 @@ function scene(c, bpm) {
 function gameHint(c) {
   const games = (c.gameThemes || []).map(g => ({ wow: 'World of Warcraft', lol: 'League of Legends' }[g])).filter(Boolean);
   if (!games.length) return null;
-  return h('div', { class: 'note' }, t('game_bar_hint', { games: games.join(' / ') }));
+  return h('div', { class: 'note' }, t('game_bar_hint', { games: games.join(' / ') }), ' ',
+    h('a', { onclick: () => { mode = 'games'; rerender(); } }, t('overlay_mode_games') + ' →'));
 }
 
 // ── Controls ──

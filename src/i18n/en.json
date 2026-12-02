@@ -272,7 +272,7 @@
     "cloud_quiet": "Connected, but the HypeRate app on your phone is not sending right now. Is it running, and is the watch connected?",
     "overlay_sub": "How your heart rate looks on top of your game. Changes reach the open overlay right away.",
     "preview_note": "Preview over a game",
-    "game_bar_hint": "While {games} is running, the overlay turns into the game bar instead. Set it up under Games.",
+    "game_bar_hint": "While {games} is running, the overlay turns into the game bar instead.",
     "tab_font_long": "Number & font",
     "tab_layout_long": "Background & layout",
     "tab_display": "Display",
@@ -322,7 +322,7 @@
     "display_single": "The overlay shows on your only display.",
     "all_spaces_sub": "macOS: also on other desktops and over full-screen apps.",
     "hotkey_toggle": "Show or hide the overlay",
-    "games_sub": "While a supported game runs, your overlay turns into its game bar and shows moments like a boss kill or a pentakill.",
+    "games_sub": "While a supported game runs, your overlay turns into its game bar in place of the widget and shows moments like a boss kill or a pentakill. Same overlay, nothing else to add in OBS.",
     "off": "Off",
     "ready": "Ready",
     "open": "Open",
@@ -861,6 +861,8 @@
     "sess_hrv": "Avg HRV",
     "addons_master_off": "Addons off",
     "addons_master_off_text": "Your own addons are switched off, so this one does not run. Allow them to use it again.",
-    "hyperaid_restart_short": "Restart WoW"
+    "hyperaid_restart_short": "Restart WoW",
+    "overlay_mode_widget": "Heart rate widget",
+    "overlay_mode_games": "Game bar"
   }
 }

@@ -1,12 +1,10 @@
 // Games: while a supported game runs, the overlay turns into that game's bar and shows
-// moment cards (boss kill, close call, pentakill …). One page per game.
+// moment cards (boss kill, close call, pentakill …). Part of the Overlay page, one view per game.
 
 import { h, html } from '../lib/dom.js';
 import { t } from '../lib/i18n.js';
 import { games, WOW_CARDS, LOL_CARDS } from '../lib/state.js';
 import { open as openIntegration } from './integrations.js';
-
-export const id = 'games';
 
 let detail = null;   // null = overview, 'wow' or 'lol'
 const rerender = () => window.dispatchEvent(new Event('hr-rerender'));
@@ -32,14 +30,18 @@ const GAMES = {
   },
 };
 
+// Shown inside the Overlay page (its "Game bar" part), not as a page of its own
 export function render(s, go) {
   return detail ? gamePage(s, detail, go) : overview(s);
 }
 
+// Back to the list of games
+export function reset() { detail = null; }
+
 // ── Overview ──
 function overview(s) {
-  return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', {}, h('h1', { class: 'h1' }, t('nav_games')), h('p', { class: 'sub' }, t('games_sub')))),
+  return h('div', { class: 'page-part' },
+    h('p', { class: 'sub', style: { margin: 0 } }, t('games_sub')),
     h('div', { class: 'grid' },
       Object.entries(GAMES).map(([key, g]) => {
         const on = g.enabled(s);
@@ -71,9 +73,9 @@ function gamePage(s, key, go) {
   const cardState = g.cards();
   const scale = s.settings.config?.[g.scaleKey] ?? 50;
   const wowStatus = s.wow || {};
-  return h('div', { class: 'page' },
+  return h('div', { class: 'page-part' },
     h('div', { class: 'card game-hero ' + key },
-      h('a', { class: 'small', onclick: () => { detail = null; rerender(); } }, '← ' + t('nav_games')),
+      h('a', { class: 'small', onclick: () => { detail = null; rerender(); } }, '← ' + t('overlay_mode_games')),
       h('div', { class: 'row', style: { gap: '18px', flexWrap: 'wrap' } },
         h('span', { class: 'game-mono big' }, g.mono),
         h('div', { style: { flex: 1, minWidth: '220px' } },
