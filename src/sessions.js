@@ -79,13 +79,22 @@ function recordHrv(ms, now = Date.now()) {
   current.dirty = true;
 }
 
+function bpmAround(sec) {
+  for (let i = Math.min(sec, current.bpm.length - 1); i >= 0 && i > sec - 15; i--) if (current.bpm[i] != null) return current.bpm[i];
+  return null;
+}
+
 function recordMoment(moment, now = Date.now()) {
   if (!options.enabled || !current) return;              // no heart rate, no session to attach to
+  if (moment.test) return;                               // a card tried out with a Test button is not part of the session
   const m = moments.describe(moment);
   if (!m) return;
+  const t = Math.round((now - current.startedAt) / 1000);
   current.events.push({
-    t: Math.round((now - current.startedAt) / 1000),
-    style: m.style, type: m.type, game: m.game, title: m.title, detail: m.detail, bpm: m.bpm,
+    t,
+    // Fight results bring their peak; a ready-made card (streak, nemesis …) does not, so it takes
+    // the heart rate at that moment: the latest sample of the last 15 seconds
+    style: m.style, type: m.type, game: m.game, title: m.title, detail: m.detail, bpm: m.bpm ?? bpmAround(t),
   });
   current.dirty = true;
 }

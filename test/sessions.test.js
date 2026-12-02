@@ -43,11 +43,14 @@ check('a gap is stored as a gap', s1.bpm.slice(3, 12).every(v => v === null), JS
 sessions.recordMoment({ game: 'lol', card: { style: 'penta', title: 'Pentakill', kicker: 'Jinx' }, peakBpm: 178 }, T + 30000);
 sessions.recordMoment({ game: 'wow', type: 'death', peakBpm: 161, name: 'Grimspire Raider' }, T + 45000);
 sessions.recordMoment({ nonsense: true }, T + 46000);
+sessions.recordMoment({ game: 'wow', card: { style: 'streak', title: 'Kill Streak', kicker: 'This session' } }, T + 14000);   // a card without a peak of its own
+sessions.recordMoment({ game: 'wow', type: 'death', peakBpm: 120, test: true }, T + 46500);   // a Test button
 sessions.check(T + 47000);
 const s2 = file();
-check('a moment lands with its second and its type', s2.events.length === 2 && s2.events[0].t === 30 && s2.events[0].type === 'pentakill',
+check('a moment lands with its second and its type', s2.events.length === 3 && s2.events[0].t === 30 && s2.events[0].type === 'pentakill',
   JSON.stringify(s2.events));
-check('a moment nothing can name is ignored', s2.events.length === 2);
+check('a moment nothing can name is ignored, and so is a test card', s2.events.length === 3);
+check('a card without a peak takes the heart rate of that moment', s2.events[2].bpm === 140 && s2.events[0].bpm === 178, JSON.stringify(s2.events.map(e => e.bpm)));
 check('the game with more moments names the session', s2.game === 'lol' || s2.game === 'wow', s2.game);
 
 // ── silence ends it ──
@@ -68,7 +71,7 @@ check('a session under three minutes is discarded', !fs.existsSync(path.join(dir
 // ── the list summarises without loading everything ──
 const liste = sessions.list();
 check('the list has the one real session', liste.length === 1 && liste[0].startedAt === T, JSON.stringify(liste));
-check('the summary counts correctly', liste[0].peak === 140 && liste[0].avg > 0 && liste[0].events === 2, JSON.stringify(liste[0]));
+check('the summary counts correctly', liste[0].peak === 140 && liste[0].avg > 0 && liste[0].events === 3, JSON.stringify(liste[0]));
 
 // ── a running session is visible right away, not only once it ends ──
 const T5 = T + 500 * MIN;
