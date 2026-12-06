@@ -32,7 +32,7 @@ const state = {
   // user addons (src/addons); dialog: null | { type: 'allow' | 'create' | 'prompt', … }; guide: step shown or null
   addons: { master: false, root: '', addons: [], approving: null, logs: {}, dialog: null, guide: null, sentWishes: null, shared: null },
   // the gallery of shared addons: list null until loaded; busy: { [addonId]: 'install' | 'rate' }
-  gallery: { list: null, installed: {}, failed: false, busy: {}, sort: 'popular', error: {} },
+  gallery: { list: null, installed: {}, failed: false, busy: {}, sort: 'popular', error: {}, fresh: [] },
   overlayOpen: false,
 };
 
@@ -512,6 +512,13 @@ export const app = {
 };
 
 // The sidebar can shrink to its icons; remembered across starts
+// Addons as tiles ('grid') or as one row each ('list'), the same on all three tabs
+export function setAddonsView(view) {
+  state.settings.addonsView = view;
+  api.saveSettings({ addonsView: view });
+  changed();
+}
+
 export function setSidebarCollapsed(on) {
   state.settings.sidebarCollapsed = on;
   api.saveSettings({ sidebarCollapsed: on });
@@ -627,9 +634,36 @@ export const gallery = {
     const g = state.gallery;
     g.installed = res?.installed || g.installed;
     if (res?.ok) { g.list = res.addons; g.failed = false; } else { g.list ||= []; g.failed = true; }
+    // first look at the list: all of it counts as seen, only later arrivals are new
+    if (res?.ok && !Array.isArray(state.settings.galleryKnown)) {
+      state.settings.galleryKnown = g.list.map(a => a.addonId);
+      api.saveSettings({ galleryKnown: state.settings.galleryKnown });
+    }
     changed();
   },
   sort(by) { state.gallery.sort = by; changed(); },
+  // Addons the user has already looked at under Discover. The first time there is nothing to
+  // compare with, so what is there then counts as seen: no badge for the whole list at once.
+  newIds() {
+    const g = state.gallery, known = state.settings.galleryKnown;
+    if (!Array.isArray(known) || !g.list) return [];
+    return g.list.filter(a => !known.includes(a.addonId) && !g.installed[a.addonId]).map(a => a.addonId);
+  },
+  // Called when the list is on screen: remembers what is new for the cards (until the user leaves
+  // the page), and everything shown as seen
+  markSeen() {
+    const g = state.gallery;
+    if (!g.list || g.failed) return;
+    const ids = g.list.map(a => a.addonId);
+    const fresh = gallery.newIds();
+    const known = state.settings.galleryKnown;
+    if (Array.isArray(known) && !fresh.length && ids.every(id => known.includes(id))) return;
+    if (fresh.length) g.fresh = [...new Set([...(g.fresh || []), ...fresh])];
+    state.settings.galleryKnown = [...new Set([...(Array.isArray(known) ? known : []), ...ids])];
+    api.saveSettings({ galleryKnown: state.settings.galleryKnown });
+    changed();
+  },
+  clearFresh() { state.gallery.fresh = []; },
   // the folder it went into, or null (the reason is kept per addon)
   async install(addonId) {
     const g = state.gallery;

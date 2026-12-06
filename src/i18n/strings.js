@@ -867,7 +867,11 @@
       "addons_master_off_text": "Your own addons are switched off, so this one does not run. Allow them to use it again.",
       "hyperaid_restart_short": "Restart WoW",
       "overlay_mode_widget": "Heart rate widget",
-      "overlay_mode_games": "Game bar"
+      "overlay_mode_games": "Game bar",
+      "gallery_new_pill": "New",
+      "addons_view": "View",
+      "addons_view_grid": "Tiles",
+      "addons_view_list": "List"
     }
   },
   "de": {
@@ -1735,7 +1739,11 @@
       "addons_master_off_text": "Eigene Addons sind ausgeschaltet, deshalb läuft dieses nicht. Erlaube sie, um es wieder zu nutzen.",
       "hyperaid_restart_short": "WoW neu starten",
       "overlay_mode_widget": "Herzfrequenz-Widget",
-      "overlay_mode_games": "Spiel-Leiste"
+      "overlay_mode_games": "Spiel-Leiste",
+      "gallery_new_pill": "Neu",
+      "addons_view": "Ansicht",
+      "addons_view_grid": "Kacheln",
+      "addons_view_list": "Liste"
     }
   },
   "zh-CN": {
@@ -2603,7 +2611,11 @@
       "addons_master_off_text": "自定义插件已关闭，因此此插件不会运行。允许插件即可再次使用。",
       "hyperaid_restart_short": "重启 WoW",
       "overlay_mode_widget": "心率组件",
-      "overlay_mode_games": "游戏栏"
+      "overlay_mode_games": "游戏栏",
+      "gallery_new_pill": "新",
+      "addons_view": "视图",
+      "addons_view_grid": "卡片",
+      "addons_view_list": "列表"
     }
   }
 };

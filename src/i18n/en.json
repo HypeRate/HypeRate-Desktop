@@ -863,6 +863,10 @@
     "addons_master_off_text": "Your own addons are switched off, so this one does not run. Allow them to use it again.",
     "hyperaid_restart_short": "Restart WoW",
     "overlay_mode_widget": "Heart rate widget",
-    "overlay_mode_games": "Game bar"
+    "overlay_mode_games": "Game bar",
+    "gallery_new_pill": "New",
+    "addons_view": "View",
+    "addons_view_grid": "Tiles",
+    "addons_view_list": "List"
   }
 }

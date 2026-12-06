@@ -9,7 +9,7 @@
 
 import { h, icon } from '../lib/dom.js';
 import { t } from '../lib/i18n.js';
-import { addons as ad, gallery as gal, refreshAddonState } from '../lib/state.js';
+import { addons as ad, gallery as gal, refreshAddonState, setAddonsView } from '../lib/state.js';
 import { addonPage, addonOverlays, addonState, addonTile, guideButton } from './addons.js';
 import { ensureGallery, galleryCard, galleryFacts, sortGallery } from './gallery.js';
 
@@ -26,7 +26,7 @@ export function reset() { detail = null; refreshAddonState(true); }
 export function open(folder) { detail = folder; }
 const openAddon = (folder) => { detail = folder; refreshAddonState(true); rerender(); };
 // the page coming into view (from another menu entry): what HypeRate decided meanwhile
-export function shown() { refreshAddonState(true); }
+export function shown() { gal.clearFresh(); refreshAddonState(true); }
 
 const isInstalled = (item) => item.fromGallery === true;
 const sharedOf = (s, item) => (s.gallery.list || []).find(a => a.addonId === item.manifest?.id);
@@ -34,10 +34,12 @@ const sharedOf = (s, item) => (s.gallery.list || []).find(a => a.addonId === ite
 // For the menu: updates for installed addons, and addons waiting for the user's OK
 export function badge(s) {
   if (!s.addons.master) return 0;
+  ensureGallery(s);   // so the badge knows about new addons without the page being opened
   const items = s.addons.addons || [];
   const updates = items.filter(item => { const a = sharedOf(s, item); return isInstalled(item) && a && galleryFacts(s, a).update; }).length;
   const waiting = items.filter(item => addonState(item, s.addons.master).tone === 'warn').length;
-  return updates + waiting;
+  // addons in Discover the user has not seen yet (gone as soon as that list is opened)
+  return updates + waiting + gal.newIds().length;
 }
 
 const norm = (text) => String(text || '').toLocaleLowerCase();
@@ -87,6 +89,10 @@ export function render(s) {
     own: lists.own.filter(x => matches(itemFields(x.item))),
     discover: lists.discover.filter(a => matches([a.name, a.description, a.authorName, a.addonId])),
   };
+  // Discover is on screen: what is new there is seen from now on (the cards keep their "New" until the user leaves)
+  if (tab === 'discover') queueMicrotask(() => gal.markSeen());
+  const unseen = gal.newIds().length;
+  const asList = s.settings.addonsView === 'list';
   const shownIn = (key) => found[key].filter(x => CHIPS[key][chip[key]](x, s));
 
   return [h('div', { class: 'page' },
@@ -107,9 +113,15 @@ export function render(s) {
         h('div', { class: 'addons-switch', role: 'tablist', 'aria-label': t('nav_addons') },
           ['installed', 'discover', 'own'].map(key =>
             h('button', { role: 'tab', 'aria-selected': String(tab === key), class: tab === key ? 'on' : '', onclick: () => { tab = key; rerender(); } },
-              t('addons_hub_' + key), h('span', { class: 'count' }, String(lists[key].length))))),
-        tab === 'discover' ? h('div', { class: 'row', style: { gap: '6px', marginLeft: 'auto' } },
-          ['popular', 'new'].map(by => h('button', { class: 'btn small' + (s.gallery.sort === by ? ' primary' : ''), 'aria-pressed': String(s.gallery.sort === by), onclick: () => gal.sort(by) }, t('gallery_sort_' + by)))) : null),
+              t('addons_hub_' + key), h('span', { class: 'count' }, String(lists[key].length)),
+              key === 'discover' && unseen && tab !== 'discover' ? h('span', { class: 'tab-dot', 'aria-label': t('gallery_new_pill') }) : null))),
+        h('div', { class: 'row', style: { gap: '16px', marginLeft: 'auto', alignItems: 'center' } },
+          tab === 'discover' ? h('div', { class: 'row', style: { gap: '6px' } },
+            ['popular', 'new'].map(by => h('button', { class: 'btn small' + (s.gallery.sort === by ? ' primary' : ''), 'aria-pressed': String(s.gallery.sort === by), onclick: () => gal.sort(by) }, t('gallery_sort_' + by)))) : null,
+          h('div', { class: 'row view-switch', role: 'group', 'aria-label': t('addons_view') },
+            [['grid', 'integrations'], ['list', 'viewList']].map(([view, ic]) => h('button', {
+              class: 'btn small icon-only' + ((view === 'list') === asList ? ' primary' : ''), 'aria-pressed': String((view === 'list') === asList),
+              title: t('addons_view_' + view), 'aria-label': t('addons_view_' + view), onclick: () => setAddonsView(view) }, icon(ic, 16)))))),
       lists[tab].length ? chips(tab, (test) => found[tab].filter(x => test(x, s)).length) : null),
 
     !s.addons.master ? h('div', { class: 'note warn row between', style: { gap: '14px', flexWrap: 'wrap' } },
@@ -138,7 +150,7 @@ function chips(which, count) {
 function itemsView(s, which, all, shown, found) {
   if (!all.length) return empty(which);
   if (!shown.length) return nothing(which, found);
-  return h('div', { class: 'integ-grid' }, shown.map(({ item, facts }) => addonTile(s, item, openAddon,
+  return h('div', { class: 'integ-grid' + (s.settings.addonsView === 'list' ? ' as-list' : '') }, shown.map(({ item, facts }) => addonTile(s, item, openAddon,
     facts?.update && which === 'installed' ? h('span', { class: 'pill warn', style: { alignSelf: 'flex-start' } }, t('addons_chip_update')) : null)));
 }
 
@@ -149,7 +161,7 @@ function discoverView(s, shown, found) {
     h('span', {}, t('gallery_failed')), h('button', { class: 'btn small', onclick: () => gal.load() }, t('gallery_retry')));
   if (!(g.list || []).length) return empty('discover');
   if (!shown.length) return nothing('discover', found);
-  return h('div', { class: 'gallery-grid' }, sortGallery(shown, g.sort).map(a => galleryCard(s, a, openAddon)));
+  return h('div', { class: 'gallery-grid' + (s.settings.addonsView === 'list' ? ' as-list' : '') }, sortGallery(shown, g.sort).map(a => galleryCard(s, a, openAddon)));
 }
 
 // Nothing in this part yet: what it is for, and the way to fill it

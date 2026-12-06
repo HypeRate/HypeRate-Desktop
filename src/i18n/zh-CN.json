@@ -863,6 +863,10 @@
     "addons_master_off_text": "自定义插件已关闭，因此此插件不会运行。允许插件即可再次使用。",
     "hyperaid_restart_short": "重启 WoW",
     "overlay_mode_widget": "心率组件",
-    "overlay_mode_games": "游戏栏"
+    "overlay_mode_games": "游戏栏",
+    "gallery_new_pill": "新",
+    "addons_view": "视图",
+    "addons_view_grid": "卡片",
+    "addons_view_list": "列表"
   }
 }

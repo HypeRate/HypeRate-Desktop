@@ -103,6 +103,7 @@ const ICONS = {
   sessions: 'M5 20V11M11 20V5M17 20v-6M3 20h18',
   overlay: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
   source: 'M7 7l10 10-5 4V3l5 4L7 17',
+  viewList: 'M8.5 6h12M8.5 12h12M8.5 18h12M3.5 6h1M3.5 12h1M3.5 18h1',
   games: 'M7.5 7h9a4.5 4.5 0 0 1 4.4 5.4l-.9 4.4a2.2 2.2 0 0 1-3.8 1L14.6 16H9.4l-1.6 1.8a2.2 2.2 0 0 1-3.8-1l-.9-4.4A4.5 4.5 0 0 1 7.5 7zM8 10.5v3M6.5 12h3',
   integrations: 'M3.5 3.5h7v7h-7zM13.5 3.5h7v7h-7zM3.5 13.5h7v7h-7zM13.5 13.5h7v7h-7z',
   settings: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4',
