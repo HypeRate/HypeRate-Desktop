@@ -22,6 +22,8 @@ const wow     = require('./games/wow');
 const { createHyperaid } = require('./games/wow/hyperaid');
 const lol     = require('./games/lol');
 const mqtt    = require('./mqtt');
+const brokerPassword = require('./broker-password');
+const { isWebLink, guardWindow } = require('./window-guard');
 const sessions = require('./sessions');
 const sessionCard = require('./session-card');
 const systemFonts = require('./system-fonts');
@@ -507,6 +509,7 @@ function createSettingsWindow() {
     icon: path.join(__dirname,'../assets/icon.png'),
     title:'HypeRate Desktop',
   });
+  guardWindow(settingsWindow, (url) => shell.openExternal(url));
   if (process.platform === 'linux') {
     let selectBluetoothCallback = null;
 
@@ -639,6 +642,7 @@ function createOverlayWindow() {
     webPreferences:{ nodeIntegration:false, contextIsolation:true, preload:path.join(__dirname,'preload.js') },
     icon: path.join(__dirname,'../assets/icon.png'),
   });
+  guardWindow(overlayWindow, (url) => shell.openExternal(url));
   overlayWindow.loadFile(path.join(__dirname,'windows/overlay/index.html'));
   overlayWindow.setAlwaysOnTop(true,'screen-saver');
   applyOverlaySpaces(store.overlayAllSpaces === true);
@@ -697,6 +701,7 @@ function createFtueWindow() {
     title:'Welcome to HypeRate Desktop',
     parent: settingsWindow, modal:false,
   });
+  guardWindow(ftueWindow, (url) => shell.openExternal(url));
   ftueWindow.loadFile(path.join(__dirname,'windows/ftue/index.html'));
   ftueWindow.on('closed', () => { ftueWindow = null; });
 }
@@ -839,6 +844,8 @@ app.whenReady().then(() => {
   hyperaidTimer = setInterval(() => hyperaid.tick(), 500);
   if (process.platform === 'darwin') app.dock.hide();
 
+  const saved = loadStore();
+  if (brokerPassword.adopt(saved)) saveStore(saved);   // before a window can change the broker
   createSettingsWindow();
   createTray();
   registerHotkey();
@@ -1028,7 +1035,7 @@ ipcMain.handle('set-overlay-all-spaces', (_, value) => {
   applyOverlaySpaces(enabled);
 });
 
-ipcMain.handle('load-settings', () => ({ ...oscSettings(loadStore()), version: VERSION, scaleFactor: scaleFactor(), hotkey: hotkeyInfo() }));
+ipcMain.handle('load-settings', () => ({ ...brokerPassword.withoutPrivate(oscSettings(loadStore())), version: VERSION, scaleFactor: scaleFactor(), hotkey: hotkeyInfo() }));
 
 ipcMain.handle('save-osc-settings', (_, data) => {
   try {
@@ -1049,7 +1056,8 @@ ipcMain.handle('save-osc-settings', (_, data) => {
 
 // OSC test — sends a dummy BPM of 72 to verify the connection
 ipcMain.handle('test-osc', (_, settings) => sendHeartRateOsc(72, settings, true));
-ipcMain.on('save-settings', (_, data) => {
+ipcMain.on('save-settings', (_, input) => {
+  const data = brokerPassword.withoutPrivate(input);
   const store = loadStore();
   const previousHrId = String(store.hrId || '').trim();
 
@@ -1417,7 +1425,7 @@ function mqttOptions(opts = {}) {
     ...opts,
     password: opts.password !== undefined && opts.password !== null
       ? opts.password                                   // freshly typed in the settings
-      : readableSecret(store),
+      : brokerPassword.belongsTo(store, opts) ? readableSecret(store) : '',
     zonesEnabled: !!store.config?.zonesEnabled,
     appVersion: VERSION,
     discoverySignature: store.mqttDiscoverySignature || '',
@@ -1431,25 +1439,34 @@ mqtt.init({
   onDiscovery: (signature) => { const store = loadStore(); store.mqttDiscoverySignature = signature; saveStore(store); },
 });
 
+function keepBrokerPassword(opts) {
+  if (!opts.password) return;
+  const store = loadStore();
+  store.mqttPassword = encryptSecret(opts.password);
+  store.mqttPasswordFor = brokerPassword.brokerKey(opts);
+  saveStore(store);
+}
 ipcMain.on('mqtt-enable', (_, opts = {}) => {
-  if (opts.password) { const store = loadStore(); store.mqttPassword = encryptSecret(opts.password); saveStore(store); }
+  keepBrokerPassword(opts);
   mqtt.start(mqttOptions(opts.password ? opts : { ...opts, password: undefined }));
 });
 ipcMain.on('mqtt-disable', () => mqtt.stop());
 ipcMain.on('mqtt-set-options', (_, opts = {}) => {
-  if (opts.password) { const store = loadStore(); store.mqttPassword = encryptSecret(opts.password); saveStore(store); }
+  keepBrokerPassword(opts);
   mqtt.setOptions(mqttOptions(opts.password ? opts : { ...opts, password: undefined }));
 });
 ipcMain.handle('mqtt-test', () => mqtt.test());
-// 'ok' | 'lost' | 'none'. The settings window asks on load, because a message pushed from here
+// 'ok' | 'lost' | 'none' | 'other' (it belongs to another broker than the one in the settings
+// now). The settings window asks on load, because a message pushed from here
 // can go out before that window is listening.
 ipcMain.handle('mqtt-has-password', () => {
   const store = loadStore();
   if (!store.mqttPassword) return 'none';
+  if (!brokerPassword.belongsTo(store, { host: store.mqttHost, port: store.mqttPort })) return 'other';
   return readableSecret(store) ? 'ok' : 'lost';
 });
 
-ipcMain.on('open-external', (_, url) => shell.openExternal(url));
+ipcMain.on('open-external', (_, url) => { if (isWebLink(url)) shell.openExternal(String(url)); });
 
 ipcMain.handle('fetch-news', () => new Promise((resolve) => {
   const https = require('https');

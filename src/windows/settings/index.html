@@ -512,6 +512,7 @@
             <label data-i18n="mqtt_password">Password (optional)</label>
             <input type="password" id="mqttPassword" autocomplete="new-password" onchange="saveMqtt()" style="font-size:11px;padding:6px 9px;" />
             <div class="hint" id="mqttPasswordLost" hidden style="color:var(--warn);" data-i18n="mqtt_password_lost"></div>
+            <div class="hint" id="mqttPasswordOther" hidden style="color:var(--warn);" data-i18n="mqtt_password_other"></div>
           </div>
           <div class="hint" id="mqttLocalNetwork" hidden style="color:var(--warn);" data-i18n="mqtt_local_network"></div>
           <label class="cardchk"><input type="checkbox" id="mqttTls" onchange="saveMqtt()" /><span data-i18n="mqtt_tls">Encrypted connection (TLS)</span></label>
@@ -993,6 +994,7 @@
       mqtt_heading:'Home Assistant', mqtt_toggle:'Send heart rate via MQTT',
       mqtt_idle:'Off', mqtt_connecting:'Connecting…', mqtt_connected:'Connected to {host}', mqtt_error:'Connection failed',
       mqtt_password_lost:'Your saved password could not be read on this install. Please enter it once more.',
+      mqtt_password_other:'Your saved password belongs to another broker. If this one needs a password, please enter it.',
       mqtt_local_network:'macOS is blocking the connection to your local network. Allow HypeRate Desktop under System Settings › Privacy & Security › Local Network.',
       mqtt_broker:'Broker address & port', mqtt_user:'User (optional)', mqtt_password:'Password (optional)', mqtt_tls:'Encrypted connection (TLS)',
       mqtt_discovery:'Create entities in Home Assistant automatically', mqtt_events:'Also send game events',
@@ -1102,6 +1104,7 @@
       mqtt_heading:'Home Assistant', mqtt_toggle:'Puls per MQTT senden',
       mqtt_idle:'Aus', mqtt_connecting:'Verbinde…', mqtt_connected:'Verbunden mit {host}', mqtt_error:'Verbindung fehlgeschlagen',
       mqtt_password_lost:'Das gespeicherte Passwort ist in dieser Installation nicht lesbar. Bitte einmal neu eingeben.',
+      mqtt_password_other:'Das gespeicherte Passwort gehört zu einem anderen Broker. Falls dieser eines braucht, gib es bitte ein.',
       mqtt_local_network:'macOS blockiert die Verbindung ins lokale Netzwerk. Bitte HypeRate Desktop unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk erlauben.',
       mqtt_broker:'Broker-Adresse & Port', mqtt_user:'Benutzer (optional)', mqtt_password:'Passwort (optional)', mqtt_tls:'Verschlüsselte Verbindung (TLS)',
       mqtt_discovery:'Einträge in Home Assistant automatisch anlegen', mqtt_events:'Spiel-Ereignisse mitsenden',
@@ -1352,15 +1355,20 @@
   }
 
   // ── Status ──
+  // For text that goes into innerHTML
+  function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  }
+
   function renderStatus() {
     const { state, sessionId, message } = wsState;
     $('dot').className = 'dot' + (state !== 'idle' ? ' ' + state : '');
     if (state === 'connected')
-      $('stText').innerHTML = `Connected &mdash; <strong>${sessionId || ''}</strong>`;
+      $('stText').innerHTML = `Connected &mdash; <strong>${esc(sessionId)}</strong>`;
     else if (state === 'connecting')
       $('stText').textContent = t('status_connecting');
     else if (state === 'error')
-      $('stText').innerHTML = t('status_error') + (message ? ' &mdash; ' + message : '');
+      $('stText').innerHTML = t('status_error') + (message ? ' &mdash; ' + esc(message) : '');
     else if (state === 'disconnected')
       $('stText').textContent = t('status_disconnected');
     else
@@ -1471,10 +1479,10 @@
     row.className = 'zone-row';
     if(animate) row.style.animation='fadeIn .2s ease';
     row.innerHTML = `
-      <input type="color" class="zone-swatch" value="${z.color}" onchange="live()"/>
-      <input type="text" class="zone-name" value="${z.name}" placeholder="Zone name" oninput="live()"/>
-      <input type="number" class="zone-bpm zone-min" value="${z.min}" min="0" max="300" oninput="live()"/>
-      <input type="number" class="zone-bpm zone-max" value="${z.max}" min="0" max="999" oninput="live()"/>
+      <input type="color" class="zone-swatch" value="${esc(z.color)}" onchange="live()"/>
+      <input type="text" class="zone-name" value="${esc(z.name)}" placeholder="Zone name" oninput="live()"/>
+      <input type="number" class="zone-bpm zone-min" value="${esc(z.min)}" min="0" max="300" oninput="live()"/>
+      <input type="number" class="zone-bpm zone-max" value="${esc(z.max)}" min="0" max="999" oninput="live()"/>
       <button class="zone-del" onclick="delZone(this)" title="Remove zone">✕</button>
     `;
     return row;
@@ -1797,8 +1805,8 @@
       if(!items.length){body.innerHTML=`<div class="news-empty">${t('news_empty')}</div>`;return;}
       const loc=currentLang==='de'?'de':'en';
       body.innerHTML=items.map(n=>`
-        <div class="news-item" data-url="${n.url}">
-          <div class="news-title">${n.title}</div>
+        <div class="news-item" data-url="${esc(n.url)}">
+          <div class="news-title">${esc(n.title)}</div>
           <div class="news-date">${n.date.toLocaleDateString(loc,{month:'short',day:'numeric',year:'numeric'})}</div>
         </div>`).join('')+
         `<div class="news-footer"><button onclick="window.electronAPI.openExternal('https://blog.hyperate.io/tags/news/')">${t('news_all')}</button></div>`;
@@ -1910,11 +1918,19 @@
     const list = $('bleDeviceList');
     const row  = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;gap:7px;background:var(--surface);border-radius:7px;padding:6px 9px;';
-    const safeName = name.replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    row.innerHTML = `
-      <span style="font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${safeName}</span>
-      <span style="font-size:10px;color:var(--text-dim);flex-shrink:0;">${rssi} dBm</span>
-      <button class="btn" style="font-size:11px;padding:4px 9px;flex-shrink:0;" onclick="bleConnect('${id}','${safeName}')">Connect</button>`;
+    // The name is whatever the device nearby calls itself: only ever text, never markup
+    const label = document.createElement('span');
+    label.style.cssText = 'font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    label.textContent = name;
+    const signal = document.createElement('span');
+    signal.style.cssText = 'font-size:10px;color:var(--text-dim);flex-shrink:0;';
+    signal.textContent = `${rssi} dBm`;
+    const connect = document.createElement('button');
+    connect.className = 'btn';
+    connect.style.cssText = 'font-size:11px;padding:4px 9px;flex-shrink:0;';
+    connect.textContent = 'Connect';
+    connect.addEventListener('click', () => bleConnect(id, name));
+    row.append(label, signal, connect);
     list.appendChild(row);
   });
 
@@ -2277,6 +2293,15 @@
     saveMqttSettings();
     if (cb('mqttEnabled')) window.electronAPI.mqttSetOptions(mqttOptions());
     if ($('mqttPassword').value && $('mqttPassword').value !== MQTT_PLACEHOLDER) $('mqttPassword').value = MQTT_PLACEHOLDER;
+    showMqttPassword();
+  }
+
+  // Whether a password is stored for the broker entered now
+  async function showMqttPassword() {
+    const state = await window.electronAPI.mqttHasPassword(), field = $('mqttPassword');
+    if (!field.value || field.value === MQTT_PLACEHOLDER) field.value = state === 'ok' ? MQTT_PLACEHOLDER : '';
+    $('mqttPasswordLost').hidden = state !== 'lost';
+    $('mqttPasswordOther').hidden = state !== 'other';
   }
 
   async function mqttTest() {
@@ -2332,9 +2357,7 @@
     if (s.mqttTls) $('mqttTls').checked = true;
     if (s.mqttDiscovery === false) $('mqttDiscovery').checked = false;
     if (s.mqttEvents === false) $('mqttEvents').checked = false;
-    const pwStand = await window.electronAPI.mqttHasPassword();
-    if (pwStand === 'ok') $('mqttPassword').value = MQTT_PLACEHOLDER;
-    if (pwStand === 'lost') $('mqttPasswordLost').hidden = false;
+    await showMqttPassword();
     if (s.mqttEnabled) {
       $('mqttEnabled').checked = true;
       $('mqttBody').style.display = 'flex';
@@ -2440,7 +2463,7 @@
 
     if (saved.hotkey) {
       // macOS hört auf Cmd, nicht auf Ctrl – die Tasten kommen deshalb aus dem Hauptprozess
-      $('hotkeyKeys').innerHTML = saved.hotkey.keys.map(k => `<kbd>${k}</kbd>`).join('+');
+      $('hotkeyKeys').innerHTML = saved.hotkey.keys.map(k => `<kbd>${esc(k)}</kbd>`).join('+');
       if (!saved.hotkey.registered) {
         $('hotkeyKeys').innerHTML += ` <span style="color:var(--danger,#e2504a);" data-i18n="hotkey_taken">blocked</span>`;
         $('hotkeyBadge').title = t('hotkey_taken');
